@@ -8,7 +8,8 @@ const SPR = {};
 const sprites = id => SPR[id] || (SPR[id] = id === 'eva01' ? buildEva(EVA_PAL) : id === 'eva01rage' ? buildEva(EVA_PAL_RAGE) : id === 'eva00' ? buildEva(EVA00_PAL) : id === 'sachiel' ? buildSachiel() : id === 'car' ? carSprite() : id === 'gurney' ? gurneySprite() : buildHuman(id));
 // user-supplied art pack (assets/): full-body cut-outs -> dithered world sprites + cropped dialogue portraits
 const ART = { shinji: 'characters/shinji-ikari.png', rei: 'characters/rei-ayanami.png', asuka: 'characters/asuka-langley-sohryu.png', misato: 'characters/misato-katsuragi.png', gendo: 'characters/gendo-ikari.png', toji: 'characters/toji-suzuhara.png', kensuke: 'characters/kensuke-aida.png', ritsuko: 'characters/ritsuko-akagi.png', sachiel: 'angels/art/sachiel.png' };
-Object.entries(ART).forEach(([id, f]) => { const im = new Image(); im.onload = () => { SPR[id] = artSprite(im, id === 'sachiel' ? 56 : 48); }; im.src = '../assets/' + f; });
+// optional local art pack (not shipped): probe once, otherwise keep the built-in pixel sprites
+fetch('../assets/manifest.json', { method: 'HEAD' }).then(r => r.ok && Object.entries(ART).forEach(([id, f]) => { const im = new Image(); im.onload = () => { SPR[id] = artSprite(im, id === 'sachiel' ? 56 : 48); }; im.src = '../assets/' + f; })).catch(() => {});
 function artSprite(im, H) {
   // trim to the opaque bounding box
   const t = mk(im.width, im.height), tx = t.getContext('2d', { willReadFrequently: true }); tx.drawImage(im, 0, 0);
