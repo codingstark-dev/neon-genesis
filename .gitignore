@@ -1,0 +1,7 @@
+.DS_Store
+.playwright-mcp/
+.remember/
+__pycache__/
+# local-only fan art pack and its fetch script (not redistributed)
+assets/
+tools/

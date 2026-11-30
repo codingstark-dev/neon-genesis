@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Third Impact — An Evangelion Dither Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Barlow+Condensed:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --org: #ff7a1a; --red: #ff2a2a; --grn: #7cf060; --ink: #e9ecef; --dim: #8ea3ad; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; user-select: none; }
+  [hidden] { display: none !important; }
+  #screen { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #ui { position: fixed; pointer-events: none; color: var(--ink); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; overflow: hidden; }
+  #ui > * { position: absolute; }
+  .serif { font-family: "Shippori Mincho B1", "Times New Roman", serif; font-weight: 800; }
+  #loc { left: 0; right: 0; top: 66%; text-align: center; font-size: 1.15em; letter-spacing: .02em; opacity: 0; transition: opacity 1.2s; text-shadow: 0 0 .6em #000, 0 0 .2em #000; }
+  #loc small { display: block; font-size: .6em; color: var(--dim); letter-spacing: .3em; margin-top: .2em; }
+  #loc.on { opacity: 1; }
+  #obj { left: 1.2em; top: 1em; font-size: .72em; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; max-width: 22em; }
+  #obj b { color: var(--org); font-weight: 700; margin-right: .5em; }
+  #hint { left: 0; right: 0; bottom: 1.1em; text-align: center; font: 700 .7em "JetBrains Mono", monospace; letter-spacing: .15em; color: #fff; opacity: .85; }
+  #hint kbd { border: 1px solid #fff8; padding: 0 .35em; margin-right: .4em; font: inherit; }
+  #dlg { left: 8%; right: 8%; bottom: 6%; min-height: 4.2em; background: linear-gradient(#000d, #000e); border-top: 1px solid #ffffff30; display: flex; gap: 1em; padding: .8em 1.1em .9em; align-items: flex-start; }
+  #dlg canvas { width: 6em; height: 5em; margin-top: -2.2em; image-rendering: auto; flex: none; border: 1px solid #ffffff25; background: #0a0d10; }
+  #dlg b { display: block; font-size: .72em; letter-spacing: .22em; margin-bottom: .25em; }
+  #dlg p { margin: 0; font-size: 1em; line-height: 1.35; font-family: "Shippori Mincho B1", Georgia, serif; font-weight: 800; }
+  #dlg.thought p { font-style: italic; color: #b9c6d0; }
+  #dlg.noface canvas { display: none; }
+  #more { right: .8em; bottom: .4em; position: absolute; font-size: .6em; color: var(--org); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #choices { left: 0; right: 0; bottom: 30%; display: flex; flex-direction: column; align-items: center; gap: .35em; }
+  #choices div { font: 800 1.05em "Shippori Mincho B1", serif; padding: .2em 1.2em; color: #aab; border: 1px solid transparent; background: #000b; }
+  #choices div.sel { color: #fff; border-color: var(--org); box-shadow: 0 0 1em #ff7a1a55; }
+  #card { inset: 0; background: #000; display: flex; flex-direction: column; justify-content: center; padding-left: 12%; color: #fff; }
+  #card .ep { font-size: 2.2em; line-height: 1; transform: scaleY(1.25); transform-origin: left; }
+  #card .t { font-size: 4.2em; line-height: 1.05; transform: scaleY(1.3); transform-origin: left; margin-top: .25em; }
+  #card .jp { font-size: 1.4em; margin-top: .5em; opacity: .9; }
+  #card .q { font-size: 1.3em; max-width: 28em; line-height: 1.5; }
+  #intr { inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 3.4em; line-height: 1; color: #fff; opacity: 0; transform: scaleY(1.35); padding: 0 6%; mix-blend-mode: screen; }
+  #intr.on { opacity: 1; }
+  #intr.red { color: #ff3a2a; }
+  #fade { inset: 0; background: #000; opacity: 1; transition: opacity .9s; }
+  #radio { left: 1.2em; top: 3.2em; max-width: 21em; background: #000c; border-left: .2em solid var(--org); padding: .4em .7em; font-size: .78em; }
+  #radio b { display: block; color: var(--org); font-size: .8em; letter-spacing: .2em; }
+  #hud { right: 1.2em; top: 1em; width: 13em; font-size: .78em; text-align: right; text-transform: uppercase; letter-spacing: .1em; }
+  #hud .pw { font: 700 2.3em "JetBrains Mono", monospace; color: var(--org); letter-spacing: 0; text-shadow: 0 0 .4em #ff7a1a88; line-height: 1; }
+  #hud .pw.int { color: var(--red); text-shadow: 0 0 .4em #ff2a2a; }
+  #hud .lab { color: var(--dim); font-size: .8em; }
+  #hud .bar { height: .35em; background: #ffffff18; margin: .15em 0 .5em; }
+  #hud .bar i { display: block; height: 100%; background: var(--grn); margin-left: auto; }
+  #hud .bar.at i { background: var(--org); }
+  #hud .v { color: #fff; font-weight: 700; font-size: 1.15em; }
+  #ctrl { left: 0; right: 0; bottom: .6em; text-align: center; font: 500 .62em "JetBrains Mono", monospace; color: #9ab; letter-spacing: .08em; }
+  #alert { left: 0; right: 0; top: 40%; text-align: center; font: 800 2.4em "Shippori Mincho B1", serif; color: var(--red); letter-spacing: .1em; text-shadow: 0 0 .5em #f00; opacity: 0; }
+  #alert.on { opacity: 1; animation: blink .5s steps(2) 6; }
+  #start { inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #000; color: #fff; gap: .6em; pointer-events: auto; cursor: pointer; }
+  #start h1 { margin: 0; font-size: 4.6em; transform: scaleY(1.3); line-height: 1; letter-spacing: .02em; }
+  #start p { margin: 0; color: var(--dim); letter-spacing: .3em; font-size: .75em; text-transform: uppercase; }
+  #start .k { margin-top: 2em; color: var(--org); animation: blink 1.2s steps(2) infinite; }
+  #start .c { position: absolute; bottom: 1.5em; font: 500 .6em "JetBrains Mono", monospace; color: #6a7a84; letter-spacing: .1em; text-align: center; line-height: 1.8; }
+  .shake { animation: sh .15s steps(3) infinite; }
+  @keyframes sh { 0% { transform: translate(.1em, 0); } 50% { transform: translate(-.15em, .05em); } 100% { transform: translate(0, -.08em); } }
+  @media (prefers-reduced-motion: reduce) { .shake, #alert.on, #more { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<div id="ui">
+  <div id="obj"></div>
+  <div id="loc"></div>
+  <div id="radio" hidden><b></b><span></span></div>
+  <div id="hud" hidden>
+    <div class="lab" id="pwLab">External power</div>
+    <div class="pw" id="pw">∞</div>
+    <div class="lab" style="margin-top:.6em">Sync ratio <span class="v" id="sync">41.3%</span></div>
+    <div class="lab">Armor</div><div class="bar"><i id="armor" style="width:100%"></i></div>
+    <div class="lab">Target A.T. Field <span class="v" id="atf">100%</span></div><div class="bar at"><i id="atfb" style="width:100%"></i></div>
+    <div class="lab">Core integrity <span class="v" id="core">100%</span></div>
+  </div>
+  <div id="ctrl" hidden>WASD move · hold SPACE neutralize A.T. Field · J knife · K rifle · SHIFT dash · E plug cable</div>
+  <div id="alert">ANGEL DETECTED</div>
+  <div id="intr" class="serif"></div>
+  <div id="hint"></div>
+  <div id="choices" hidden></div>
+  <div id="dlg" hidden><canvas id="face" width="192" height="160"></canvas><div><b id="who"></b><p id="txt"></p></div><i id="more">▼</i></div>
+  <div id="card" class="serif" hidden></div>
+  <div id="fade"></div>
+  <div id="start" class="serif">
+    <h1>THIRD IMPACT</h1>
+    <p>a dithered Evangelion story</p>
+    <div class="k">press any key</div>
+    <div class="c">WASD / arrows move · E / SPACE talk &amp; advance · Q SDAT<br>a fan-made tribute · sprites are original pixel art · drop your own PNGs in assets/sprites/</div>
+  </div>
+</div>
+<script src="engine.js?v=14"></script>
+<script src="art.js?v=14"></script>
+<script src="game.js?v=14"></script>
+</body>
+</html>

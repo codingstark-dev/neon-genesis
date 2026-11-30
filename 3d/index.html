@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Third Impact 3D — GeoFront</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Barlow+Condensed:wght@500&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #title { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; }
+  #title div { text-align: center; color: #e9eef0; text-shadow: 0 0 24px #000; }
+  #title b { display: block; font: 800 clamp(28px, 4.4vw, 64px) "Shippori Mincho B1", serif; letter-spacing: .04em; transform: scaleY(1.15); }
+  #title i { display: block; margin-top: .6em; font: 500 clamp(12px, 1.2vw, 16px) "Barlow Condensed", sans-serif; letter-spacing: .4em; color: #9fb3bb; font-style: normal; text-transform: uppercase; }
+  #hint { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); font: 500 13px "Barlow Condensed", sans-serif; letter-spacing: .3em; color: #6f838c; text-transform: uppercase; pointer-events: none; transition: opacity 1s; }
+  #fps { position: fixed; right: 10px; top: 8px; font: 11px ui-monospace, Menlo, monospace; color: #4b5a60; }
+</style>
+</head>
+<body>
+<div id="title"><div><b>GeoFront — Flooded Sector</b><i>Depth 7 · beneath Tokyo-3</i></div></div>
+<div id="hint">WASD move · Shift run · F toggle ASCII</div>
+<div id="fps"></div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module" src="./main.js?v=12"></script>
+</body>
+</html>
